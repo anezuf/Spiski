@@ -156,3 +156,15 @@ open('happ/happ-routing.json', 'w').write(profile_json)
 open('happ/happ-routing-deeplink.txt', 'w').write(deeplink)
 
 print('=== happ deeplink length: ' + str(len(deeplink)) + ' chars ===')
+
+# --- StealthSurf subscription lists (same categories as Happ) ---
+import ipaddress
+os.makedirs('stealthsurf', exist_ok=True)
+ss_domains = sorted({d.strip().lower() for cat in happ_cats for d in all_domains[cat] if d.strip()})
+ss_ips = sorted({str(ipaddress.ip_network(ip.strip(), strict=True)) for ip in tg_ips})
+for name, entries in [('domains', ss_domains), ('ips', ss_ips)]:
+    if not entries or len(entries) > 20000:
+        raise ValueError(f'StealthSurf {name}: invalid list size {len(entries)}')
+    with open(f'stealthsurf/{name}.lst', 'w', encoding='utf-8') as f:
+        f.write('\n'.join(entries) + '\n')
+    print(f'=== StealthSurf {name}: {len(entries)} entries ===')
